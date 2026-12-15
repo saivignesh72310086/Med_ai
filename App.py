@@ -110,7 +110,7 @@ with col1:
                         img_bytes = up.read()
                         pil_img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
                         # FAST FIX: Resize big photos - small photo = fast + correct reading
-                        max_size = 1024
+                        max_size = 768
                         if max(pil_img.size) > max_size:
                             ratio = max_size / max(pil_img.size)
                             pil_img = pil_img.resize((int(pil_img.width*ratio), int(pil_img.height*ratio)))
@@ -120,18 +120,8 @@ Also return: summary (2-3 lines overall), diet_tips (list of 3-5 simple diet tip
 Return ONLY valid JSON in this format, no other text:
 {"tests": [{"test": "Hemoglobin", "value": 12.3, "unit": "g/dL", "normal_low": 13.0, "normal_high": 17.0, "status": "LOW", "explanation": "Low Hemoglobin means anemia. You may feel tired."}], "summary": "Overall summary here.", "diet_tips": ["Tip 1", "Tip 2"]}
 If you cannot read a value, skip that test. Do not guess values. Use only English."""
-                        response = None
-                        last_err = None
-                        for model_name in ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-flash-latest"]:
-                            try:
-                                _model = genai.GenerativeModel(model_name)
-                                response = _model.generate_content([prompt, pil_img])
-                                break
-                            except Exception as e:
-                                last_err = e
-                                continue
-                        if response is None:
-                            raise last_err if last_err else Exception("No Gemini model available")
+                        _model = genai.GenerativeModel("gemini-2.0-flash")
+                        response = _model.generate_content([prompt, pil_img], generation_config={"temperature": 0.1, "max_output_tokens": 1500})
                         text = response.text.strip()
                         # Extract JSON from response
                         m = re.search(r"\{.*\}", text, re.DOTALL)
