@@ -90,7 +90,7 @@ with col1:
     st.markdown("<div style='font-weight:700;margin:14px 0 8px 0;'>Upload Medical Report Photo</div>", unsafe_allow_html=True)
     up = st.file_uploader("Upload Medical Report Photo", type=["png","jpg","jpeg","pdf"], label_visibility="collapsed")
     if up is not None:
-        st.success(f"Uploaded: {up.name}")
+        st.markdown(f"""<div style="background:#ECFDF5;border:1px solid #6EE7B7;border-radius:10px;padding:12px;color:#065F46;font-weight:600;">Uploaded: {up.name}</div>""", unsafe_allow_html=True)
         try:
             if up.type.startswith("image"):
                 img = Image.open(up)
@@ -100,12 +100,12 @@ with col1:
         # ANALYZE BUTTON - This is the only button needed
         if st.button("Analyze My Report", use_container_width=True):
             if not API_KEY:
-                st.error("API key not found. Please add GEMINI_API_KEY in .streamlit/secrets.toml or Streamlit Cloud Secrets.")
+                st.markdown("""<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px;color:#991B1B;font-weight:600;">API key not found. Please add GEMINI_API_KEY in Streamlit Cloud Secrets.</div>""", unsafe_allow_html=True)
             else:
                 with st.spinner("AI is reading your report. Please wait..."):
                     try:
-                        from google import genai
-                        client = genai.Client(api_key=API_KEY)
+                        import google.generativeai as genai
+                        genai.configure(api_key=API_KEY)
                         up.seek(0)
                         img_bytes = up.read()
                         pil_img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
@@ -122,31 +122,10 @@ Return ONLY valid JSON in this format, no other text:
 If you cannot read a value, skip that test. Do not guess values. Use only English."""
                         response = None
                         last_err = None
-                        # AUTO-DISCOVERY: Ask Google what models are available - no more guessing names
-                        model_names = []
-                        try:
-                            for m in client.models.list():
-                                name = getattr(m, "name", "") or ""
-                                # name is like models/gemini-xxx - take short name
-                                short = name.replace("models/", "")
-                                actions = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None) or []
-                                if "generateContent" in actions or not actions:
-                                    model_names.append(short)
-                        except Exception as e:
-                            last_err = e
-                        # Prefer fast flash-lite / flash models first
-                        def _rank(n):
-                            n2 = n.lower()
-                            if "flash-lite" in n2: return 0
-                            if "flash" in n2: return 1
-                            if "pro" in n2: return 2
-                            return 3
-                        model_names = sorted(set(model_names), key=_rank)
-                        if not model_names:
-                            model_names = ["gemini-3.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]
-                        for model_name in model_names:
+                        for model_name in ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-flash-latest"]:
                             try:
-                                response = client.models.generate_content(model=model_name, contents=[prompt, pil_img])
+                                _model = genai.GenerativeModel(model_name)
+                                response = _model.generate_content([prompt, pil_img])
                                 break
                             except Exception as e:
                                 last_err = e
@@ -163,7 +142,7 @@ If you cannot read a value, skip that test. Do not guess values. Use only Englis
                         st.session_state.summary = data.get("summary", "")
                         st.rerun()
                     except Exception as e:
-                        st.error(f"AI could not read this photo. Please try a clearer photo. Error: {e}")
+                        st.markdown(f"""<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px;color:#991B1B;font-weight:600;">AI could not read this photo. Please try a clearer photo. Error: {e}</div>""", unsafe_allow_html=True)
     if st.button("Clear", use_container_width=True):
         st.session_state.result = None
         st.session_state.summary = ""

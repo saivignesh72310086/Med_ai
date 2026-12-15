@@ -1,3 +1,4 @@
-streamlit
-pillow
-google-genai
+streamlit==1.38.0
+Pillow
+python-dotenv
+google-generativeai
