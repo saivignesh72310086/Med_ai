@@ -120,7 +120,7 @@ Also return: summary (2-3 lines overall), diet_tips (list of 3-5 simple diet tip
 Return ONLY valid JSON in this format, no other text:
 {"tests": [{"test": "Hemoglobin", "value": 12.3, "unit": "g/dL", "normal_low": 13.0, "normal_high": 17.0, "status": "LOW", "explanation": "Low Hemoglobin means anemia. You may feel tired."}], "summary": "Overall summary here.", "diet_tips": ["Tip 1", "Tip 2"]}
 If you cannot read a value, skip that test. Do not guess values. Use only English."""
-                        _model = genai.GenerativeModel("gemini-2.0-flash")
+                        _model = genai.GenerativeModel("gemini-3.8-flash")
                         response = _model.generate_content([prompt, pil_img], generation_config={"temperature": 0.1, "max_output_tokens": 1500})
                         text = response.text.strip()
                         # Extract JSON from response
