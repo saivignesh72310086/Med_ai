@@ -61,6 +61,17 @@ p, div, span, label { color: #1E293B; }
 .chip:hover { background: #DBEAFE; transform: scale(1.05); }
 .empty-box div:first-child { animation: floatIcon 2.5s ease-in-out infinite; }
 
+
+[data-testid="stFileUploader"] button, [data-testid="stFileUploader"] button * { color: white !important; background: #0F172A !important; }
+[data-testid="stFileUploader"] small, [data-testid="stFileUploader"] span, [data-testid="stFileUploader"] p { color: #64748B !important; }
+[data-testid="stFileUploader"] section > div > span { color: #64748B !important; }
+
+
+[data-testid="stAlert"] { color: #0F172A !important; background: #FEF2F2 !important; }
+[data-testid="stAlert"] * { color: #0F172A !important; }
+[data-testid="stSuccess"] { color: #065F46 !important; background: #ECFDF5 !important; }
+[data-testid="stSuccess"] * { color: #065F46 !important; }
+
 </style>
 """, unsafe_allow_html=True)
 
